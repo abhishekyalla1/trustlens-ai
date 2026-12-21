@@ -44,13 +44,13 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.click('#theme')
     page.select_option('#locale', 'te')
-    page.click('[lang=te]')
+    page.click('button[lang=te]')
     assert 'ఆగండి' in page.locator('#results').inner_text()
     with page.expect_download() as download:
         page.click('#download')
     assert len(PdfReader(download.value.path()).pages) == 1
     page.select_option('#locale', 'hi')
-    page.click('[lang=hi]')
+    page.click('button[lang=hi]')
     assert 'रुकें' in page.locator('#results').inner_text()
     page.select_option('#locale', 'en')
     page.fill('#input', 'http://example.org user@example.org')
