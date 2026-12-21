@@ -1,4 +1,8 @@
-# TrustLens AI
+# TrustLens AI 2.0
+
+[**Try the live checker**](https://abhishekyalla1.github.io/trustlens-ai/app/) · [V2 user guide and JS API](app/README.md)
+
+Choose English, తెలుగు or हिन्दी, then paste a message or import a PDF or screenshot. Switch themes in the header. Compare a sender with an independently sourced domain. Export a PDF or JSON report without the original message.
 
 **Check a job offer before replying.** TrustLens highlights the exact phrases behind a warning and gives you a question or action to follow up on. Text checks run locally in a browser, a Chromium popup or Node.js.
 
@@ -16,15 +20,15 @@ Download the source or clone this repository. Run these commands from the projec
 python -m http.server 8080 --bind 127.0.0.1 --directory app
 ```
 
-Open [the local checker](http://127.0.0.1:8080), choose English, తెలుగు or हिन्दी for a sample, then try your own text. The interface is in English. No API key or package install is needed for text checks.
+Open [the local checker](http://127.0.0.1:8080), choose English, తెలుగు or हिन्दी for a sample, then try your own text. The interface supports all three languages. No API key or package install is needed for text checks.
 
 | Need | Where to start |
 | --- | --- |
 | Check a message offline | Paste text in the local checker or load the extension |
-| Review a text PDF | Start the [local companion](docs/API.md#pdf-companion) and choose **Read local PDF** |
-| Share a report | **Save summary** exports categories, counts and advice without pasted text |
+| Review a text PDF | Choose **PDF letter** or **Screenshot** in the web app. Scanners require network access to load libraries. |
+| Share a report | Download PDF or JSON with counts and advice |
 | Integrate checks | Use the [JS module, CLI or HTTP endpoint](docs/API.md) |
-| Draft follow-up questions | On supported browsers, optionally use an installed local language model |
+| Draft follow-up questions | Analyze context with an available on-device model or local example matching |
 
 ### Browser extension
 
@@ -39,13 +43,13 @@ npm test
 
 ## What the result means
 
-Six [rule groups](docs/Rules.md) look for fees, private codes, document requests, guaranteed outcomes, deadlines and chat-only contact. Some English, Hindi, Telugu and romanized phrases are covered. A rule determines the status. Optional AI only drafts questions from category names. Availability depends on the browser and installed model.
+Eight [rule groups](docs/Rules.md) look for fees, private codes, document requests, guaranteed outcomes, deadlines, chat-only contact, suspicious URL structure and unexpected sender domains. Some English, Hindi, Telugu and romanized phrases are covered. A rule determines the status. Optional browser AI analyzes up to 2,200 characters of masked text. A small local nearest-neighbor model and rules provide fallback guidance. Availability depends on the browser and installed model.
 
-**NO_MATCH does not mean safe.** This early prototype cannot authenticate employers, inspect links, validate signatures or measure fraud probability. False positives and missed requests are possible. Test fixtures are synthetic. No field accuracy or adoption claims are made.
+**NO_MATCH does not mean safe.** This early prototype cannot authenticate employers, inspect remote websites, validate signatures or measure fraud probability. False positives and missed requests are possible. Test fixtures are synthetic. No field accuracy or adoption claims are made.
 
 ## Privacy
 
-Remove personal information before pasting. The editor displays your input. The report masks some identifiers but cannot reliably redact all sensitive data. The PDF companion processes files on your machine. Use trusted documents only. Read [security notes](SECURITY.md) before running it.
+Remove personal information before pasting. The editor displays your input. The report masks some identifiers but cannot reliably redact all sensitive data. The public site processes documents locally after fetching scanner libraries and language data from jsDelivr. The local companion can extract PDF text on loopback. Use trusted documents only. Read [security notes](SECURITY.md) before running it.
 
 ## Project guide
 
