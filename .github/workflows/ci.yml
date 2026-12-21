@@ -1,0 +1,30 @@
+name: TrustLens checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm test
+      - run: pip install -r requirements-dev.txt
+      - run: python -m unittest discover -s tests
+      - run: python -m playwright install --with-deps chromium
+      - name: Check desktop, mobile, PDF and downloads
+        run: |
+          uvicorn api.main:app --no-access-log &
+          trap 'kill $!' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -f http://127.0.0.1:8000/health
+          python tests/browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-preview
+          path: docs/preview.png
