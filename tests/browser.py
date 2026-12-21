@@ -27,3 +27,49 @@ with sync_playwright() as p:
  assert page.locator('.NO_MATCH').count()==1
  print('UI passed')
  b.close()
+
+# Exercise the static site without the loopback PDF endpoint.
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from pypdf import PdfReader
+
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory='app'))
+Thread(target=server.serve_forever, daemon=True).start()
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.on('pageerror', lambda e: print(e))
+    page.on('requestfailed', lambda r: print(r.url, r.failure))
+    page.goto(f'http://127.0.0.1:{server.server_port}/')
+    page.click('#theme')
+    page.select_option('#locale', 'te')
+    page.click('[lang=te]')
+    assert 'ఆగండి' in page.locator('#results').inner_text()
+    with page.expect_download() as download:
+        page.click('#download')
+    assert len(PdfReader(download.value.path()).pages) == 1
+    page.select_option('#locale', 'hi')
+    page.click('[lang=hi]')
+    assert 'रुकें' in page.locator('#results').inner_text()
+    page.select_option('#locale', 'en')
+    page.fill('#input', 'http://example.org user@example.org')
+    page.click('summary')
+    page.fill('#expected', 'other.example')
+    page.click('#check')
+    assert 'Different domain' in page.locator('#results').inner_text()
+    page.click('#mask')
+    assert 'example.org' not in page.input_value('#input')
+    page.click('#clear')
+    page.set_input_files('#file', 'demo.pdf')
+    page.wait_for_selector('.PAUSE', timeout=45000)
+    assert 'OTP' in page.input_value('#input')
+    page.click('#clear')
+    source = browser.new_page(viewport={'width': 820, 'height': 160})
+    source.set_content('<p style="font:52px Arial;padding:20px">Please share your OTP</p>')
+    source.screenshot(path='sample.png')
+    page.set_input_files('#image', 'sample.png')
+    page.wait_for_selector('.PAUSE', timeout=90000)
+    print('Static PDF, OCR, translations, domain checks, masking and report passed')
+    browser.close()
+server.shutdown()
