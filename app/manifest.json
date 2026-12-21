@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "TrustLens AI",
+  "version": "0.1.0",
+  "description": "Review pasted job offers and messages locally. No access to browser history or page contents.",
+  "action": {"default_popup": "index.html"}
+}

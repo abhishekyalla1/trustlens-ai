@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrustLens AI • Message review</title>
+<link rel="stylesheet" href="style.css">
+<header><div><strong><svg width="34" height="36" viewBox="0 0 34 36" fill="none" aria-hidden="true"><path d="M17 2 31 7v10q0 10-14 17Q3 27 3 17V7Z" fill="#154f46"/><circle cx="15" cy="15" r="6" stroke="#c8f781" stroke-width="3"/><path d="m20 20 5 5" stroke="#c8f781" stroke-width="3"/></svg>TrustLens <small>AI</small></strong><span>● &nbsp; Local text analysis</span></div></header>
+<main>
+<p class="label">MESSAGE REVIEW &nbsp; / &nbsp; 01</p>
+<h1>Check before you reply.</h1>
+<p>Look for warning signs in job offers, emails and chat messages.</p>
+<div class="grid">
+<section>
+<div class="row"><label for="input">Your message</label><button id="clear">Clear</button></div>
+<textarea id="input" spellcheck="false" autocomplete="off" maxlength="30000" placeholder="Paste a message here. Remove personal details first."></textarea>
+<div class="row"><span id="pdfBox" hidden><button id="pdf">＋ Read local PDF</button><input id="file" type="file" accept=".pdf" hidden></span><small id="counter">0 / 30,000</small></div>
+<p id="error" role="alert"></p>
+<button class="primary" id="check">Review message <b>→</b></button>
+<div class="samples">Try an example <button lang="en">English</button><button lang="te">తెలుగు</button><button lang="hi">हिन्दी</button></div>
+</section>
+<section id="report" aria-live="polite">
+<div class="row">Review report <button id="save" hidden>↓ Save summary</button></div>
+<div id="results"></div>
+<button hidden id="ai">Draft verification questions with local AI</button><p id="draft"></p>
+</section>
+</div>
+<footer>Rules can miss or misread a request. Always verify the sender independently. &nbsp; · &nbsp; v0.1.0</footer>
+</main>
+<script type="module" src="ui.js"></script>
+</html>
