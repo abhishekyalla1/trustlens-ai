@@ -1,4 +1,4 @@
-# TrustLens 2 · Browser and developer guide
+# TrustLens 2.1 · Browser and developer guide
 
 [Open the checker](https://abhishekyalla1.github.io/trustlens-ai/app/)
 
@@ -6,7 +6,7 @@ Paste an offer, a full HTTP(S) link or an email. Use **Compare sender domain** t
 
 ## Documents and screenshots
 
-Choose EN, తెలుగు or हिन्दी before importing. Upload one trusted PDF (up to 10 pages) or PNG, JPEG or WebP screenshot, up to 8 MB. PDF.js extracts text and Tesseract.js reads images or pages with no text. Scanned text, formatting and mixed-language recognition can be inaccurate. Verify the editor contents. Limit 30,000 UTF-16 code units. No OCR in the extension popup.
+Choose EN, తెలుగు, हिन्दी, தமிழ் or ಕನ್ನಡ before importing. Upload one trusted PDF (up to 10 pages) or PNG, JPEG or WebP screenshot, up to 8 MB. PDF.js extracts text and Tesseract.js reads images or pages with no text. Scanned text, formatting and mixed-language recognition can be inaccurate. Verify the editor contents. Limit 30,000 UTF-16 code units. No OCR in the extension popup.
 
 Scanner code, worker files and language packs load from jsDelivr on demand. The CDN receives ordinary network metadata. Processing happens in your browser on the public site. The local companion can also process small PDFs via loopback. Only use files you trust. Never use live credentials in a test.
 
@@ -31,3 +31,5 @@ console.log(compareSender('hi@jobs.example.org','example.org')); // match
 The raw result contains domains and excerpts. Prefer summary for storage. The existing [local HTTP API](../docs/API.md) serves POST /review with a text field. GitHub Pages serves static files only. For embedding, vendor the module in your own app. Run npm test from the project root.
 
 Typefaces are DM Sans and Fraunces, with licenses in [FONT-LICENSES.txt](FONT-LICENSES.txt).
+
+[Student pilot](pilot.html) · [Accuracy limitations](../evaluation/README.md)

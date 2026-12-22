@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrustLens • Student pilot</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><strong>TrustLens <i>PILOT</i></strong><a href="./" style="color:white">Message checker ↗</a></nav></header>
+<main class="study">
+<h1>Would you reply?</h1>
+<p>Three practice messages. About two minutes. Choose what you would do first, then see the checker’s explanation. Use invented examples only.</p>
+<section>
+<label for="language">Practice language</label>
+<select id="language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option></select>
+<div id="case" aria-live="polite"></div>
+<div class="tools"><button id="pause">Pause and verify</button><button id="routine">No obvious request</button></div>
+<div id="explanation" aria-live="polite"></div>
+<button class="primary" id="next" hidden>Next →</button>
+<div id="finish" hidden>
+<h2>How clear were the explanations?</h2>
+<select id="rating" aria-label="Clarity"><option value="">Choose one</option><option>Clear</option><option>Partly clear</option><option>Confusing</option></select>
+<p>Nothing is submitted automatically. Share the summary privately with the person who invited you, or open a public GitHub issue. GitHub displays your username. Do not add names, screenshots or real messages.</p>
+<pre id="summary"></pre>
+<a id="feedback" hidden target="_blank" rel="noopener">Review feedback on GitHub ↗</a>
+</div>
+</section>
+<footer><a href="./">Back to TrustLens</a><a href="https://github.com/abhishekyalla1/trustlens-ai/tree/main/evaluation">See evaluation limits ↗</a></footer>
+</main>
+<script type="module" src="pilot.js"></script>
+</html>

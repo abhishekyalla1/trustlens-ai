@@ -8,7 +8,7 @@ async function ocr(image, lang, progress) {
     script.onerror = reject;
     document.head.append(script);
   });
-  const languages = {en:'eng',te:'tel+eng',hi:'hin+eng'};
+  const languages = {en:'eng',te:'tel+eng',hi:'hin+eng',ta:'tam+eng',kn:'kan+eng'};
   const worker = await Tesseract.createWorker(languages[lang], 1, {
     workerPath: CDN + 'tesseract.js@6.0.1/dist/worker.min.js',
     corePath: CDN + 'tesseract.js-core@6.0.0',
