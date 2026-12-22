@@ -1,4 +1,8 @@
 # Changelog
+## 3.0.0
+- Added optional cloud explanations in five languages with an editable preview and separate Puter tab.
+- Kept the extension local and added mocked browser coverage for consent and plain text output.
+
 
 ## 2.1.0
 - Added Tamil and Kannada sample phrases, translated controls and OCR selection.
