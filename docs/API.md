@@ -21,7 +21,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Open http://127.0.0.1:8000 and choose Read local PDF. Text extraction can miss columns and image content. Inspect the editor before interpreting the report.
+Open http://127.0.0.1:8000 and choose PDF letter. Text extraction can miss columns and image content. Inspect the editor before interpreting the report.
 
 Docker alternative for local use:
 
@@ -38,3 +38,5 @@ curl http://127.0.0.1:8000/pdf -H 'Content-Type: application/pdf' --data-binary 
 ```
 
 POST /review returns version, status and signals. POST /pdf returns extracted text, with a limit of 2 MB, 10 pages and 30,000 UTF-16 code units. Invalid documents return 422 and oversized files return 413. GET /health returns the service name. GET /openapi.json exposes the API schema.
+
+See the [v2 guide](../app/README.md) for browser scanning, context, privacy and integration details.

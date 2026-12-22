@@ -20,10 +20,10 @@ function disclaimer(before, after) {
 }
 
 export function mask(text) {
-  return text.replace(/[\w.+-]+@[\w.-]+|https?:\/\/[^\s]+|\+?\d(?:[ -]?\d){3,}|\b[A-Z]{5}\d{4}[A-Z]\b/giu, '[hidden]');
+  return text.replace(/[\w.+-]{1,64}@[\w.-]+|https?:\/\/[^\s]+|\+?\d(?:[ -]?\d){3,}|\b[A-Z]{5}\d{4}[A-Z]\b/giu, '[hidden]');
 }
 
-export function analyze(text) {
+export function analyze(text, {officialDomain = ''} = {}) {
   if (typeof text !== 'string' || !text.trim() || text.length > 30000)
     throw new RangeError('Enter 1 to 30,000 characters.');
   const source = text.replace(/[\u00a0\u2007\u202f\t\r\n]/gu, ' ');
@@ -37,13 +37,72 @@ export function analyze(text) {
     }
     if (matches.length) findings.push({id, title, advice, matches});
   }
+  const domains = inspectDomains(source, officialDomain, findings);
   const status = findings.some(f => ['fee','secret'].includes(f.id)) ? 'PAUSE'
     : findings.length ? 'REVIEW' : 'NO_MATCH';
-  return {version: '0.1.0', status, findings};
+  return {version: '2.0.0', status, findings, domains};
 }
 
 // Deliberately omit source text, positions and matched phrases from exports.
 export function summary({version, status, findings}) {
   return {version, status, signals: findings.map(({id, title, advice, matches}) =>
     ({id, title, advice, count: matches.length}))};
+}
+
+function domain(value) {
+  const raw = value.trim().toLowerCase().replace(/\.$/, '');
+  if (raw.length > 253 || /[^\p{L}\p{N}.-]/u.test(raw)) return '';
+  try {
+    const host = new URL('https://' + raw).hostname;
+    return host.includes('.') && !/^[\d.]+$/.test(host) &&
+      host.split('.').every(x => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x)) ? host : '';
+  } catch { return ''; }
+}
+
+export function compareSender(email, officialDomain = '') {
+  const host = /^[^\s@]+@[^\s@]+$/.test(email.trim()) ? domain(email.trim().split('@')[1]) : '';
+  if (!host) throw new RangeError('Invalid sender');
+  const expected = domain(officialDomain);
+  if (officialDomain.trim() && !expected) throw new RangeError('Invalid domain');
+  const match = host === expected || host.endsWith('.' + expected);
+  return {host, result: !expected ? 'unknown' : match ? 'match' : 'mismatch'};
+}
+
+export function checkURL(raw) {
+  const u = new URL(/^www\./i.test(raw) ? 'https://' + raw : raw);
+  if (!['http:','https:'].includes(u.protocol)) throw new RangeError('Invalid URL');
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  const reasons = [];
+  if (u.protocol === 'http:') reasons.push('http');
+  if (u.username || u.password) reasons.push('userinfo');
+  if (/^\[|^[\d.]+$/.test(host)) reasons.push('numeric');
+  if (/(^|\.)xn--/.test(host)) reasons.push('encoded');
+  if (/(^|\.)(bit\.ly|t\.co|tinyurl\.com|is\.gd|rb\.gy|shorturl\.at)$/.test(host)) reasons.push('short');
+  return {host, reasons};
+}
+
+function inspectDomains(source, expected, findings) {
+  if (expected.trim() && !domain(expected)) throw new RangeError('Invalid domain');
+  const links = [], mismatch = [], addresses = [], urls = [];
+  const tokens = /https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[\w.+-]{1,64}@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/giu;
+  for (const token of source.matchAll(tokens)) {
+    const raw = token[0].replace(/[),.;!?]+$/, '');
+    const base = {start:token.index, end:token.index + raw.length, phrase:'[hidden]'};
+    if (/^(https?:|www\.)/i.test(raw)) {
+      try {
+        const item = checkURL(raw);
+        urls.push(item);
+        if (item.reasons.length) links.push({...base, reasons:item.reasons});
+      } catch { links.push({...base, reasons:['invalid']}); }
+    } else {
+      try {
+        const item = compareSender(raw, expected);
+        addresses.push(item);
+        if (item.result === 'mismatch') mismatch.push(base);
+      } catch { mismatch.push(base); }
+    }
+  }
+  if (links.length) findings.push({id:'link',title:'Link needs review',advice:'Check the destination independently before opening it.',matches:links});
+  if (mismatch.length) findings.push({id:'sender',title:'Unexpected email domain',advice:'Compare the sender with an independently sourced domain.',matches:mismatch});
+  return {addresses, urls};
 }
