@@ -1,6 +1,12 @@
-# TrustLens 2.1 · Browser and developer guide
+# TrustLens 3.0 · Browser and developer guide
 
 [Open the checker](https://abhishekyalla1.github.io/trustlens-ai/app/)
+
+### Optional Cloud AI
+
+Run a local check first. Open **Cloud AI · 3.0**, remove private details from the editable excerpt and choose **Open Puter review**. The new tab loads Puter.js and receives the approved excerpt. Choose **Generate explanation** and sign in to Puter if prompted. The request uses OpenAI GPT-4.1 mini through Puter and may consume your quota or incur charges. Provider data policies apply. Use fictional examples when testing.
+
+Only the edited excerpt, language instruction and fixed prompt go into the model request. Masking is partial. The two tabs communicate using a temporary browser channel. Closing a tab cannot recall a sent request. AI output can be wrong and never changes the local rating. For blocked pop-ups, unsupported browsers or unavailable service, use **Analyze context** locally. The extension stays local. No shared API key is required.
 
 Paste an offer, a full HTTP(S) link or an email. Use **Compare sender domain** to enter a trusted domain yourself. Subdomains are accepted at dot boundaries. A match alone cannot authenticate a sender. Links are parsed without visiting them. The checks cover shorteners, HTTP, embedded login details, IP literals and internationalized names. These are prompts for review, not fraud verdicts.
 
