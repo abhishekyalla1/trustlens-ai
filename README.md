@@ -1,8 +1,12 @@
-# TrustLens AI 2.0
+# TrustLens AI 2.1
+
+[Student pilot](https://abhishekyalla1.github.io/trustlens-ai/app/pilot.html) · [Evaluation and limitations](evaluation/README.md) · [Contribute a language example](CONTRIBUTING.md)
+
+**Use this to review requests, not to verify a vacancy.** In a nonrandom sample of 2,000 job ads, 313 of 352 fraud-labelled ads had no alert. Check employers independently even when the report is empty.
 
 [**Try the live checker**](https://abhishekyalla1.github.io/trustlens-ai/app/) · [V2 user guide and JS API](app/README.md)
 
-Choose English, తెలుగు or हिन्दी, then paste a message or import a PDF or screenshot. Switch themes in the header. Compare a sender with an independently sourced domain. Export a PDF or JSON report without the original message.
+Choose English, తెలుగు, हिन्दी, தமிழ் or ಕನ್ನಡ, then paste a message or import a PDF or screenshot. Switch themes in the header. Compare a sender with an independently sourced domain. Export a PDF or JSON report without the original message.
 
 **Check a job offer before replying.** TrustLens highlights the exact phrases behind a warning and gives you a question or action to follow up on. Text checks run locally in a browser, a Chromium popup or Node.js.
 
@@ -20,7 +24,7 @@ Download the source or clone this repository. Run these commands from the projec
 python -m http.server 8080 --bind 127.0.0.1 --directory app
 ```
 
-Open [the local checker](http://127.0.0.1:8080), choose English, తెలుగు or हिन्दी for a sample, then try your own text. The interface supports all three languages. No API key or package install is needed for text checks.
+Open [the local checker](http://127.0.0.1:8080), choose English, తెలుగు, हिन्दी, தமிழ் or ಕನ್ನಡ for a sample, then try your own text. The interface supports all five languages. No API key or package install is needed for text checks.
 
 | Need | Where to start |
 | --- | --- |
@@ -32,7 +36,7 @@ Open [the local checker](http://127.0.0.1:8080), choose English, తెలుగ
 
 ### Browser extension
 
-Open Chromium’s extension manager, enable developer mode and choose **Load unpacked**. Select the **app** directory. Open the popup and paste a message. It requests no site access and never reads the active tab. Closing the popup discards the review.
+Open Chromium’s extension manager, enable developer mode and choose **Load unpacked**. Select the **app** directory. Open the popup with the toolbar icon or Alt+Shift+L when available. Paste a message and press Ctrl+Enter or Cmd+Enter. The arrow opens an empty full tab without copying private text. It requests no site access and never reads the active tab. Closing the popup discards the review.
 
 ### Command line
 
@@ -43,9 +47,9 @@ npm test
 
 ## What the result means
 
-Eight [rule groups](docs/Rules.md) look for fees, private codes, document requests, guaranteed outcomes, deadlines, chat-only contact, suspicious URL structure and unexpected sender domains. Some English, Hindi, Telugu and romanized phrases are covered. A rule determines the status. Optional browser AI analyzes up to 2,200 characters of masked text. A small local nearest-neighbor model and rules provide fallback guidance. Availability depends on the browser and installed model.
+Nine [rule groups](docs/Rules.md) look for fees, private codes, document requests, guaranteed outcomes, deadlines, chat-only contact, money or parcel forwarding, suspicious URL structure and unexpected sender domains. Some English, Hindi, Telugu and romanized phrases are covered. A rule determines the status. Optional browser AI analyzes up to 2,200 characters of masked text. A small local nearest-neighbor model and rules provide fallback guidance. Availability depends on the browser and installed model.
 
-**NO_MATCH does not mean safe.** This early prototype cannot authenticate employers, inspect remote websites, validate signatures or measure fraud probability. False positives and missed requests are possible. Test fixtures are synthetic. No field accuracy or adoption claims are made.
+**NO_MATCH does not mean safe.** This early prototype cannot authenticate employers, inspect remote websites, validate signatures or measure fraud probability. False positives and missed requests are possible. The pilot uses fictional examples. Real student feedback is separate from automated checks.
 
 ## Privacy
 

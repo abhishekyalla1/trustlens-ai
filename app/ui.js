@@ -7,6 +7,8 @@ import { scan } from './scan.js';
 const $ = id => document.getElementById(id);
 const input = $('input'), results = $('results');
 const examples = {
+  ta:'வேலை உறுதி. உடனே பணம் அனுப்பவும். ஓடிபி அனுப்பவும்.',
+  kn:'ಉದ್ಯೋಗ ಖಚಿತ. ತಕ್ಷಣ ಹಣ ಕಳುಹಿಸಿ. ಒಟಿಪಿ ಕಳುಹಿಸಿ.',
   en: 'Congratulations! Pay ₹950 as a refundable deposit within 30 minutes. Share your OTP to activate your employee ID.',
   te: 'మీకు ఉద్యోగం ఖాయం. వెంటనే ఫీజు చెల్లించండి. ఓటీపీ పంపండి.',
   hi: 'आपकी नौकरी पक्की है। तुरंत पैसे भेजें। ओटीपी भेजें।'
@@ -63,6 +65,7 @@ function review() {
     add(box,'p',action);
   }
   $('actions').hidden = false;
+  if (document.body.classList.contains('popup')) results.scrollIntoView({block:'start'});
 }
 function localize() {
   lang = $('locale').value;
@@ -71,6 +74,15 @@ function localize() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
   input.placeholder=t.placeholder;
+  const [pilot,scope]={
+    en:['Try the student pilot →','Checks specific requests. It cannot verify a job listing.'],
+    te:['విద్యార్థుల కోసం ట్రయల్ →','కొన్ని అభ్యర్థనలను మాత్రమే గుర్తిస్తుంది. ఉద్యోగం నిజమో కాదో నిర్ధారించదు.'],
+    hi:['छात्र परीक्षण →','यह कुछ अनुरोध पहचानता है। नौकरी की पुष्टि नहीं करता।'],
+    ta:['மாணவர் சோதனை →','சில கோரிக்கைகளை மட்டும் கண்டறியும். வேலையின் நம்பகத்தன்மையை உறுதி செய்யாது.'],
+    kn:['ವಿದ್ಯಾರ್ಥಿಗಳ ಪರೀಕ್ಷೆ →','ಕೆಲವು ವಿನಂತಿಗಳನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ. ಉದ್ಯೋಗದ ಸತ್ಯಾಸತ್ಯತೆಯನ್ನು ದೃಢಪಡಿಸುವುದಿಲ್ಲ.']
+  }[lang];
+  $('pilot').textContent=pilot;
+  $('scope').textContent=scope;
   input.setAttribute('aria-label',t.input);
   refresh ? review() : reset();
 }
@@ -131,7 +143,11 @@ $('ai').onclick=async()=>{
   } finally {session?.destroy();$('ai').disabled=false;}
 };
 if(location.protocol==='chrome-extension:'){
-  document.body.style.width='420px';
+  if (!location.search.includes('full=1')) {
+    document.body.classList.add('popup');
+    $('expand').hidden=false;
+    $('expand').onclick=()=>window.open('index.html?full=1','_blank','noopener');
+  }
   $('imports').hidden=true;
 }
 for(const [button,id] of [['readPDF','file'],['photo','image']]){
@@ -150,4 +166,10 @@ for(const [button,id] of [['readPDF','file'],['photo','image']]){
     } catch {if(token===revision)$('error').textContent=t.error;}
   };
 }
+input.addEventListener('keydown',event=>{
+  if((event.ctrlKey || event.metaKey) && event.key==='Enter'){
+    event.preventDefault();
+    review();
+  }
+});
 localize();

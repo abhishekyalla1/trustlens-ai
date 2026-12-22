@@ -68,3 +68,25 @@ nav strong{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:24px}
 nav select{max-width:93px}
 section:nth-child(2){border-top:4px solid #22705e}
 @media(max-width:390px){nav strong{font-size:18px}nav select{max-width:78px}}
+.pilot{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:22px;padding:16px 0;border-block:1px solid var(--line);font-size:14px;color:var(--muted)}
+.pilot a{font-size:16px}
+#expand{color:white;border:1px solid #49616a;padding:6px 11px}
+#expand:hover{background:#26535c}
+body.popup{width:420px}
+.popup .hero,.popup .empty,.popup footer{display:none}
+.popup section{padding:12px}
+.popup .grid{margin:10px auto;gap:10px}
+.popup textarea{min-height:104px;margin-top:5px}
+.popup .samples{gap:4px;margin-top:6px}
+.popup .samples button{padding:3px 6px}
+.popup nav strong{font-size:18px}
+.popup nav select{max-width:80px}
+.popup .status{margin:6px 0;padding:12px}
+.popup #results{scroll-margin-top:50px}
+.popup details{margin:8px 0}
+.study{max-width:740px;margin:40px auto}
+.study section{margin:24px 0}
+.study select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.study #case{background:var(--bg);padding:20px;border-left:3px solid var(--green);font-size:19px;margin:16px 0}
+.study #explanation{margin:18px 0}
+.study pre{white-space:pre-wrap}

@@ -1,20 +1,24 @@
 // Each match is evidence for review, never a verdict about the sender.
 const rules = [
   ['fee', 'Payment request', 'Pause before paying. Look up the employer independently and confirm its hiring policy.',
-    /(?:\b(?:registration|training|joining|interview|processing|application|verification|refundable|security|onboarding)\s+(?:fees?|deposit|charge|payment)\b|\b(?:pay|deposit|transfer|send)\s+(?:us\s+)?(?:₹|rs\.?|inr|\$)\s*\d[\d,]*|ఫీజు చెల్లించండి|డబ్బులు పంపండి|ఫీజు కట్టండి|fee kattandi|पैसे भेजें|शुल्क जमा करें|फीस भरें)/giu],
+    /(?:\b(?:registration|training|joining|interview|processing|application|verification|refundable|security|onboarding)\s+(?:fees?|deposit|charge|payment)\b|\b(?:pay|deposit|transfer|send)\s+(?:us\s+)?(?:₹|rs\.?|inr|\$)\s*\d[\d,]*|கட்டணம் செலுத்துங்கள்|பணம் அனுப்பவும்|ಶುಲ್ಕ ಪಾವತಿಸಿ|ಹಣ ಕಳುಹಿಸಿ|ఫీజు చెల్లించండి|డబ్బులు పంపండి|ఫీజు కట్టండి|fee kattandi|पैसे भेजें|शुल्क जमा करें|फीस भरें)/giu],
   ['secret', 'Private code request', 'Keep codes and PINs private. Check the request directly in the official app.',
-    /\b(?:send|tell|forward|share|provide|reply with|confirm)\s+(?:(?:me|us|your|the|a)\s+){0,3}(?:otp|pin|upi pin|password|cvv|verification code|one[- ]time password)\b|(?:otp|ఓటీపీ|ओटीपी)\s*(?:పంపండి|చెప్పండి|भेजें|बताएं|pampandi|bhejo)/giu],
+    /\b(?:send|tell|forward|share|provide|reply with|confirm)\s+(?:(?:me|us|your|the|a)\s+){0,3}(?:otp|pin|upi pin|password|cvv|verification code|one[- ]time password)\b|(?:otp|ఓటీపీ|ओटीपी|ஓடிபி|ಒಟಿಪಿ)\s*(?:அனுப்பவும்|கூறுங்கள்|ಕಳುಹಿಸಿ|ಹೇಳಿ|పంపండి|చెప్పండి|भेजें|बताएं|pampandi|bhejo)/giu],
   ['identity', 'Identity documents', 'Confirm who is collecting the document and why. Use a verified secure portal.',
-    /\b(?:send|upload|share|provide)\s+(?:(?:your|a copy of|a|scanned)\s+){0,3}(?:aadha+r|pan card|passport|bank details)\b|ఆధార్ పంపండి|आधार भेजें/giu],
+    /\b(?:send|upload|share|provide)\s+(?:(?:your|a copy of|a|scanned)\s+){0,3}(?:aadha+r|pan card|passport|bank details)\b|ஆதார் அனுப்பவும்|ಆಧಾರ್ ಕಳುಹಿಸಿ|ఆధార్ పంపండి|आधार भेजें/giu],
   ['promise', 'Guaranteed outcome', 'Check the vacancy and the interview process on the employer’s careers page.',
-    /\b(?:guaranteed (?:selection|job|placement)|100%\s*(?:selection|placement)|no interview(?: required)?|job guarantee)\b|ఉద్యోగం ఖాయం|नौकरी पक्की/giu],
+    /\b(?:guaranteed (?:selection|job|placement)|100%\s*(?:selection|placement)|no interview(?: required)?|job guarantee)\b|வேலை உறுதி|ಉದ್ಯೋಗ ಖಚಿತ|ఉద్యోగం ఖాయం|नौकरी पक्की/giu],
   ['pressure', 'Time pressure', 'Give yourself time to verify before responding.',
-    /\b(?:within \d+ (?:minutes?|hours?|mins?)|today only|act now|immediately|last chance)\b|వెంటనే|तुरंत/giu],
+    /\b(?:within \d+ (?:minutes?|hours?|mins?)|today only|act now|immediately|last chance)\b|உடனே|ತಕ್ಷಣ|వెంటనే|तुरंत/giu],
   ['channel', 'Chat-only contact', 'Find an independent contact on the organization’s own website.',
-    /\b(?:(?:whatsapp|telegram) only|only (?:on|via) (?:whatsapp|telegram))\b|వాట్సాప్ మాత్రమే|केवल व्हाट्सएप/giu]
+    /\b(?:(?:whatsapp|telegram) only|only (?:on|via) (?:whatsapp|telegram))\b|வாட்ஸ்அப் மட்டும்|ವಾಟ್ಸಾಪ್ ಮಾತ್ರ|వాట్సాప్ మాత్రమే|केवल व्हाट्सएप/giu]
 ];
 
 function disclaimer(before, after) {
+  // Keep a warning scoped to the same clause. A new request after "but" still counts.
+  if (/\b(?:do not|never|don't|don’t)\s+(?:need|have)\s+to\s+(?:pay\s+(?:a\s+)?)?$/iu.test(before)) return true;
+  if (/\b(?:do not|never|don't|don’t)\s+(?:share|send|give)\s+(?:your\s+)?(?:otp|pin|password)\s+or\s+(?:pay\s+(?:a\s+)?)?$/iu.test(before)) return true;
+  if (/^\s*(?:అని ఎవరైనా అడిగితే పంపకండి|అని అడిగితే నమ్మవద్దు|என்று கேட்டால் அனுப்பாதீர்கள்)/u.test(after)) return true;
   return /(?:\b(?:never|no|do not|don't|don’t|not required to|will not|won't|avoid|does not|we do not)(?:\s+(?:ever|ask|you|to|for|pay|any|a|an|charge|require|your|the)){0,5}|కాదు|मत)\s*$/iu.test(before)
     || /^\s*(?:(?:is |are )?(?:not required|not charged|waived|prohibited|never required)|అవసరం లేదు|नहीं है)/iu.test(after);
 }
@@ -32,15 +36,24 @@ export function analyze(text, {officialDomain = ''} = {}) {
     const matches = [];
     for (const match of source.matchAll(pattern)) {
       const start = match.index, end = start + match[0].length;
+      if (id==='pressure' && /^immediately$/i.test(match[0]) &&
+          /\b(?:can start|available to start|position is available|available for work|start date[: ]+)\s*$/i.test(source.slice(Math.max(0,start-42),start))) continue;
       if (disclaimer(source.slice(Math.max(0, start - 90), start), source.slice(end, end + 40))) continue;
       matches.push({start, end, phrase: mask(text.slice(start, end))});
     }
     if (matches.length) findings.push({id, title, advice, matches});
   }
+  const movement = [];
+  for (const m of source.matchAll(/\b(?:use your (?:personal )?bank account to (?:receive|forward|transfer)|(?:reship|re-ship|receive and forward) (?:our |the )?(?:packages|parcels)|deposit (?:the |a |our )?(?:check|cheque) and (?:send|return|wire)|(?:pay|send) (?:a |the )?(?:fee|deposit) (?:to|before) (?:start|join|secure|receive))\b/giu)) {
+    const start=m.index, end=start+m[0].length;
+    if (!disclaimer(source.slice(Math.max(0,start-90),start),source.slice(end,end+40)))
+      movement.push({start,end,phrase:m[0]});
+  }
+  if (movement.length) findings.push({id:'transfer',title:'Money or parcel forwarding',advice:'Do not move funds or parcels for an unverified employer.',matches:movement});
   const domains = inspectDomains(source, officialDomain, findings);
-  const status = findings.some(f => ['fee','secret'].includes(f.id)) ? 'PAUSE'
+  const status = findings.some(f => ['fee','secret','transfer'].includes(f.id)) ? 'PAUSE'
     : findings.length ? 'REVIEW' : 'NO_MATCH';
-  return {version: '2.0.0', status, findings, domains};
+  return {version: '2.1.0', status, findings, domains};
 }
 
 // Deliberately omit source text, positions and matched phrases from exports.

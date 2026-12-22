@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+- Added Tamil and Kannada sample phrases, translated controls and OCR selection.
+- Added a voluntary practice flow and public issue preview without automatic posting.
+- Fixed negation handling, added money and parcel forwarding prompts and improved popup keyboard access.
+- Published a reproducible diagnostic on 2,000 job postings with limitations.
+
 ## 2.0.0
 - Added local PDF and screenshot scanning, evidence counts, URL parsing and sender domain comparison.
 - Added Telugu, Hindi and English interfaces, dark mode, partial masking, PDF reports and context analysis.
