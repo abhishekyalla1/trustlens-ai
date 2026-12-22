@@ -43,6 +43,28 @@ with sync_playwright() as p:
     page.on('requestfailed', lambda r: print(r.url, r.failure))
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.click('#theme')
+    page.fill('#input','Dear Example, please pay a deposit. user@example.org')
+    page.click('#check')
+    requests=[]
+    browser.contexts[0].route('https://js.puter.com/**',lambda route: (
+        requests.append(route.request.url),
+        route.fulfill(content_type='application/javascript',body="""window.puter={auth:{isSignedIn:()=>true},ai:{chat:async m=>({message:{content:JSON.parse(m[1].content).message+' <b>reply</b>'}})}}""")))
+    page.click('#cloudTitle')
+    assert '@' not in page.input_value('#preview')
+    assert not requests
+    page.fill('#preview','edited sample')
+    with page.context.expect_page() as opened:
+        page.click('#sendCloud')
+    cloud=opened.value
+    cloud.wait_for_selector('#generate',timeout=12000)
+    assert cloud.inner_text('#response')=='edited sample'
+    assert len(requests)==1 and 'edited' not in cloud.url
+    cloud.click('#generate')
+    page.wait_for_function("document.querySelector('#cloudResult').textContent.includes('edited sample')")
+    assert not page.locator('#cloudResult b').count()
+    cloud.close()
+    page.click('#clear')
+    assert not page.inner_text('#cloudResult')
     page.select_option('#locale', 'te')
     page.click('button[lang=te]')
     assert 'ఆగండి' in page.locator('#results').inner_text()
@@ -54,7 +76,7 @@ with sync_playwright() as p:
     assert 'रुकें' in page.locator('#results').inner_text()
     page.select_option('#locale', 'en')
     page.fill('#input', 'http://example.org user@example.org')
-    page.click('summary')
+    page.click('#mail summary')
     page.fill('#expected', 'other.example')
     page.click('#check')
     assert 'Different domain' in page.locator('#results').inner_text()
