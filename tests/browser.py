@@ -73,3 +73,31 @@ with sync_playwright() as p:
     print('Static PDF, OCR, translations, domain checks, masking and report passed')
     browser.close()
 server.shutdown()
+
+# Test the student flow without sending feedback to GitHub.
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={'width': 360, 'height': 800})
+    page.goto('http://127.0.0.1:8000/')
+    for locale in ('ta','kn'):
+        page.select_option('#locale',locale)
+        page.click('button[lang='+locale+']')
+        assert page.locator('.PAUSE').count() == 1
+        assert page.locator('article').count() == 4
+        assert page.evaluate('document.body.scrollWidth') <= 360
+    page.fill('#input', 'Never share your OTP')
+    page.press('#input','Control+Enter')
+    assert page.locator('.NO_MATCH').count() == 1
+    for language in ('en','te','hi','ta','kn'):
+        page.goto('http://127.0.0.1:8000/pilot.html')
+        page.select_option('#language',language)
+        for choice in ('routine','pause','pause'):
+            page.click('#'+choice)
+            assert page.locator('#explanation').inner_text()
+            page.click('#next')
+        page.select_option('#rating','Clear')
+        link=page.locator('#feedback').get_attribute('href')
+        assert 'github.com/abhishekyalla1/trustlens-ai/issues/new?' in link
+        assert 'routine%2C+pause%2C+pause' in link
+        assert 'OTP' not in link
+    browser.close()
