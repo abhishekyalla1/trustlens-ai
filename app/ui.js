@@ -1,8 +1,8 @@
-import { contextHint } from './context.js';
-import { analyze, summary, mask, compareSender } from './engine.js';
-import { strings, advice } from './languages.js';
-import { makePDF } from './report.js';
-import { scan } from './scan.js';
+import { contextHint } from './context.js?v=2.1.0';
+import { analyze, summary, mask, compareSender } from './engine.js?v=2.1.0';
+import { strings, advice } from './languages.js?v=2.1.0';
+import { makePDF } from './report.js?v=2.1.0';
+import { scan } from './scan.js?v=2.1.0';
 
 const $ = id => document.getElementById(id);
 const input = $('input'), results = $('results');

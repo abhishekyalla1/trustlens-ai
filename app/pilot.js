@@ -1,5 +1,5 @@
-import {analyze} from './engine.js';
-import {strings,advice} from './languages.js';
+import {analyze} from './engine.js?v=2.1.0';
+import {strings,advice} from './languages.js?v=2.1.0';
 const cases={
   en:['Your interview is on Monday. No registration fee is required.', 'Send your OTP to confirm your slot.', 'No registration fee. Pay ₹500 within 10 minutes.'],
   te:['సోమవారం ఇంటర్వ్యూ ఉంది. రిజిస్ట్రేషన్ ఫీజు లేదు.', 'సీటు ఖరారు చేయడానికి ఓటీపీ పంపండి.', 'రిజిస్ట్రేషన్ ఉచితం. వెంటనే డబ్బులు పంపండి.'],
