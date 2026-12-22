@@ -90,3 +90,11 @@ body.popup{width:420px}
 .study #case{background:var(--bg);padding:20px;border-left:3px solid var(--green);font-size:19px;margin:16px 0}
 .study #explanation{margin:18px 0}
 .study pre{white-space:pre-wrap}
+#cloudBox,.review{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+#cloudBox label,.review p{display:block;font-size:15px;line-height:1.6;margin:12px 0}
+#cloudBox textarea{margin:0 0 8px;min-height:124px}
+#generate,#sendCloud{background:var(--green);color:var(--card);padding:11px 16px;margin-top:12px}
+main.review{display:block;width:min(92%,580px);margin:6vh auto;padding:clamp(18px,4vw,36px)}
+.review h1{font:36px Fraunces,serif}
+#response,#cloudResult{white-space:pre-wrap;overflow-wrap:anywhere}
+#cloudBox[hidden],#generate[hidden]{display:none}

@@ -22,6 +22,7 @@ function add(parent, tag, content, className = '') {
   return el;
 }
 function reset() {
+  resetCloud();
   revision++;
   report = null;
   $('actions').hidden = true;
@@ -172,4 +173,58 @@ input.addEventListener('keydown',event=>{
     review();
   }
 });
+import {preview,copy} from './cloud.js?v=3.0.0';
+let channel, timer;
+function closeChannel(){
+  clearTimeout(timer);
+  channel?.close();
+  channel=null;
+}
+function resetCloud(){
+  closeChannel();
+  $('cloudBox').open=false;
+  $('editor').replaceChildren();
+  $('cloudResult').textContent='';
+  $('cloudBox').hidden=location.protocol==='chrome-extension:' || !globalThis.BroadcastChannel || !globalThis.crypto?.randomUUID;
+  const labels=copy[lang];
+  $('cloudTitle').textContent=labels[0];
+  $('notice').textContent=labels[1];
+  $('sendCloud').textContent=labels[2];
+}
+$('cloudBox').ontoggle=()=>{
+  if(!$('cloudBox').open){$('editor').replaceChildren();return;}
+  const field=add($('editor'),'textarea','');
+  field.id='preview';
+  field.maxLength=2200;
+  field.autocomplete='off';
+  field.spellcheck=false;
+  field.value=preview(input.value);
+  field.oninput=()=>{
+    closeChannel();
+    $('cloudResult').textContent='';
+    $('sendCloud').disabled=!field.value.trim();
+  };
+  field.oninput();
+};
+$('sendCloud').onclick=()=>{
+  const text=$('preview')?.value;
+  if(!text?.trim() || !report) return;
+  closeChannel();
+  const id=crypto.randomUUID(),labels=copy[lang],out=$('cloudResult');
+  const link=channel=new BroadcastChannel(id);
+  let sent=false;
+  out.textContent=labels[4];
+  timer=setTimeout(()=>{closeChannel();out.textContent=labels[5];},180000);
+  link.onmessage=({data})=>{
+    if(channel!==link) return;
+    if(data==='ready' && !sent){
+      sent=true;
+      link.postMessage({text,lang,dark:document.documentElement.hasAttribute('data-dark')});
+    } else if(sent && data && (data.error || typeof data.answer==='string')){
+      out.textContent=data.error?labels[5]:'GPT-4.1 mini · '+labels[6]+'\n'+data.answer;
+      closeChannel();
+    }
+  };
+  window.open('review.html#'+id,'_blank','noopener,noreferrer');
+};
 localize();

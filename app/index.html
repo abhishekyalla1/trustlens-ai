@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>TrustLens AI • Message review</title>
-<link rel="stylesheet" href="style.css?v=2.1.0">
+<link rel="stylesheet" href="style.css?v=3.0.0">
 <header><nav><strong><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ffbd5a"/><circle cx="16" cy="16" r="9" stroke="#142f37" stroke-width="3"/><path d="m22 22 7 7M11 16l4 4 6-8" stroke="#142f37" stroke-width="2.6"/></svg>TrustLens <i>AI</i></strong>
 <select id="locale" aria-label="Language"><option value="en">EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option></select><button id="expand" hidden aria-label="Open in a full tab" title="Open in a full tab">↗</button><button id="theme" aria-label="Theme">☾</button></nav></header>
 <main>
@@ -29,11 +29,11 @@
 <section aria-live="polite">
 <div class="row"><h2 data-t="dashboard"></h2><i>02</i></div>
 <div id="results"></div>
-<div id="actions" hidden><button id="ai" data-t="ai"></button><p id="draft"></p><div class="tools"><button id="download" data-t="download"></button><button id="save">↓ JSON</button></div></div>
+<div id="actions" hidden><button id="ai" data-t="ai"></button><p id="draft" role="status"></p><details id="cloudBox" hidden><summary id="cloudTitle"></summary><label for="preview" id="notice"></label><div id="editor"></div><button id="sendCloud"></button><p id="cloudResult" role="status"></p></details><div class="tools"><button id="download" data-t="download"></button><button id="save">↓ JSON</button></div></div>
 </section>
 </div>
 <aside class="pilot"><a href="pilot.html" target="_blank" rel="noopener" id="pilot">Student pilot</a><span id="scope"></span></aside>
 <footer><span data-t="note"></span> <a href="https://github.com/abhishekyalla1/trustlens-ai/tree/main/app" target="_blank" rel="noopener">Developer API ↗</a></footer>
 </main>
-<script type="module" src="ui.js?v=2.1.0"></script>
+<script type="module" src="ui.js?v=3.0.0"></script>
 </html>
