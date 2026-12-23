@@ -46,6 +46,18 @@ with sync_playwright() as p:
     page.fill('#input','Dear Example, please pay a deposit. user@example.org')
     page.click('#check')
     requests=[]
+    page.evaluate("Object.defineProperty(window,'LanguageModel',{configurable:true,value:undefined})")
+    page.click('#ai')
+    page.wait_for_function("document.querySelector('#draft').textContent.includes('No on-device model')")
+    assert not page.is_visible('#deviceDownload')
+    page.evaluate("""Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
+        availability:async()=>'downloadable',
+        create:async()=>({prompt:async()=>'test device reply',destroy(){}})
+    }})""")
+    page.click('#ai')
+    page.wait_for_selector('#deviceDownload',timeout=5000)
+    page.click('#deviceDownload')
+    page.wait_for_function("document.querySelector('#draft').textContent.includes('test device reply')")
     browser.contexts[0].route('https://js.puter.com/**',lambda route: (
         requests.append(route.request.url),
         route.fulfill(content_type='application/javascript',body="""window.puter={auth:{isSignedIn:()=>true},ai:{chat:async m=>({message:{content:JSON.parse(m[1].content).message+' <b>reply</b>'}})}}""")))
@@ -53,6 +65,9 @@ with sync_playwright() as p:
     assert '@' not in page.input_value('#preview')
     assert not requests
     page.fill('#preview','edited sample')
+    page.click('#cloudTitle')
+    page.click('#cloudTitle')
+    assert page.input_value('#preview')=='edited sample'
     with page.context.expect_page() as opened:
         page.click('#sendCloud')
     cloud=opened.value
