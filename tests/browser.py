@@ -78,6 +78,33 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#cloudResult').textContent.includes('edited sample')")
     assert not page.locator('#cloudResult b').count()
     cloud.close()
+    # A blocked popup can be retried without submitting the preview.
+    page.context.route('https://js.puter.com/**',lambda route: route.fulfill(
+        content_type='application/javascript',body='''
+        let signed=false, attempts=0;
+        window.calls=0;
+        window.puter={
+          auth:{isSignedIn:()=>signed,signIn:async()=>{
+            if(++attempts===1) throw Error('popup blocked');
+            signed=true;
+          }},
+          ai:{chat:async()=>{window.calls++;return {message:{content:[{type:'text',text:'mock reply'}]}}}}
+        };
+        '''))
+    with page.context.expect_page() as opened:
+        page.click('#sendCloud')
+    cloud=opened.value
+    login=cloud.get_by_role('button',name='Sign in to Puter')
+    login.click(timeout=10000)
+    cloud.get_by_text('Puter sign-in incomplete',exact=False).wait_for(timeout=5000)
+    login.click()
+    generate=cloud.get_by_role('button',name='Generate explanation')
+    generate.wait_for(timeout=5000)
+    assert cloud.evaluate('window.calls')==0
+    generate.click()
+    page.wait_for_function("document.querySelector('#cloudResult').textContent.includes('mock reply')")
+    assert cloud.evaluate('window.calls')==1
+    cloud.close()
     page.click('#clear')
     assert not page.inner_text('#cloudResult')
     page.select_option('#locale', 'te')
