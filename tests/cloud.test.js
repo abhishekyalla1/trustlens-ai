@@ -28,17 +28,21 @@ test('reject empty replies',async()=>{
 });
 
 import {deviceReview,messages} from '../app/ai-state.js';
-test('a sign-in completed after timeout cannot submit a prompt',async()=>{
+test('expired jobs and signed-out sessions never auto-login or generate',async()=>{
  const job=new AbortController();
- let signed=false,finish,calls=0;
- const auth={isSignedIn:()=>signed,signIn:()=>new Promise(resolve=>{
-   finish=()=>{signed=true;resolve()};
- })};
- const request=explain({auth,ai:{chat:()=>calls++}},'en','example',job.signal);
+ let calls=0;
+ const client={auth:{isSignedIn:()=>false,signIn:()=>calls++},ai:{chat:()=>calls++}};
+ await assert.rejects(explain(client,'en','example'),/sign-in/);
  job.abort();
- finish();
- await assert.rejects(request,{name:'AbortError'});
+ await assert.rejects(explain(client,'en','example',job.signal),{name:'AbortError'});
  assert.equal(calls,0);
+});
+test('read text blocks only and mask replies',async()=>{
+ const client={auth:{isSignedIn:()=>true},ai:{chat:()=>({message:{content:[
+   {type:'text',text:'Check'}, {type:'reasoning',text:'private'},
+   {type:'text',text:'https://example.org'}
+ ]}})}};
+ assert.equal(await explain(client,'en','sample'),'Check\n[hidden]');
 });
 test('device download requires an explicit second action',async()=>{
  let sessions=0,destroyed=0;
