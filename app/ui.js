@@ -1,4 +1,4 @@
-import {deviceReview,messages} from './ai-state.js?v=3.0.1';
+import {deviceReview,messages} from './ai-state.js?v=3.0.2';
 let localJob;
 import { contextHint } from './context.js?v=2.1.0';
 import { analyze, summary, mask, compareSender } from './engine.js?v=2.1.0';
@@ -201,7 +201,7 @@ input.addEventListener('keydown',event=>{
     review();
   }
 });
-import {preview,copy} from './cloud.js?v=3.0.1';
+import {preview,copy} from './cloud.js?v=3.0.2';
 let channel, timer;
 function closeChannel(){
   clearTimeout(timer);
@@ -258,6 +258,6 @@ $('sendCloud').onclick=()=>{
       closeChannel();
     }
   };
-  window.open('review.html?v=3.0.1#'+id,'_blank','noopener,noreferrer');
+  window.open('review.html?v=3.0.2#'+id,'_blank','noopener,noreferrer');
 };
 localize();

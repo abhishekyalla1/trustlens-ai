@@ -1,5 +1,5 @@
-import {copy,explain} from './cloud.js?v=3.0.1';
-import {messages} from './ai-state.js?v=3.0.1';
+import {copy,explain} from './cloud.js?v=3.0.2';
+import {messages} from './ai-state.js?v=3.0.2';
 const id=location.hash.slice(1);
 const output=document.querySelector('#response'),button=document.querySelector('#generate');
 if(location.protocol!=='chrome-extension:' && /^[\da-f-]{36}$/.test(id)){
@@ -40,19 +40,49 @@ if(location.protocol!=='chrome-extension:' && /^[\da-f-]{36}$/.test(id)){
       if(finished)return;
       if(!window.puter?.auth?.isSignedIn || !window.puter?.ai?.chat)return finish({error:5});
       clearTimeout(timer);
-      output.textContent=text;
-      button.textContent=labels[3];
-      button.hidden=false;
+      const signInLabel={
+        en:'Sign in to Puter', te:'Puter లో సైన్ ఇన్ చేయండి',
+        hi:'Puter में साइन इन करें', ta:'Puter உள்நுழைவு', kn:'Puter ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ'
+      }[lang];
+      const client=window.puter;
+      let signingIn;
+      function showAction(error=''){
+        if(finished)return;
+        clearTimeout(timer);
+        timer=undefined;
+        signingIn=!client.auth.isSignedIn();
+        button.textContent=signingIn?signInLabel:labels[3];
+        button.hidden=false;
+        button.disabled=false;
+        output.textContent=error ? error+'\n\n'+text : text;
+      }
+      showAction();
       button.onclick=async()=>{
         if(finished||button.disabled)return;
         button.disabled=true;
+        if(signingIn){
+          // Keep popup creation in the click handler. A late login cannot send text.
+          output.textContent=signInLabel+'…';
+          timer=setTimeout(()=>showAction(messages[lang][4]),120000);
+          const attempt=timer;
+          try{
+            if(!client.auth.isSignedIn()) await client.auth.signIn();
+            if(timer===attempt)showAction(client.auth.isSignedIn()?'':messages[lang][4]);
+          }catch{
+            if(timer===attempt)showAction(messages[lang][4]);
+          }
+          return;
+        }
         job=new AbortController();
         output.textContent='GPT-4.1 mini…';
         timer=setTimeout(()=>finish({error:6}),120000);
         try {
-          const answer=await explain(window.puter,lang,text,job.signal);
+          const answer=await explain(client,lang,text,job.signal);
           finish({answer});
-        }catch(e){finish({error:e?.message==='sign-in'?4:7});}
+        }catch(e){
+          if(e?.message==='sign-in')showAction(messages[lang][4]);
+          else finish({error:7});
+        }
       };
     };
     document.head.append(sdk);
