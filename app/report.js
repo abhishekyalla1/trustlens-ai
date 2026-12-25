@@ -15,13 +15,13 @@ export function makePDF(heading, rows, note, language) {
   draw(heading,197,52,'white',700);
   draw(new Date().toLocaleString(language),355,25,'#587079');
   rows.forEach(([title,detail],i)=>{
-    const y=418+i*126;
+    const y=418+i*(rows.length>9?114:126);
     draw((i+1)+'.   '+title,y,33,'#0d5245',700);
     draw(detail,y+50,27,'#22383e');
     c.fillStyle='#cddcd8'; c.fillRect(76,y+83,1088,2);
   });
   draw(note,1620,25,'#365760');
-  draw('TrustLens AI    /    v2.1     •     1 / 1',1680,22,'#526869');
+  draw('TrustLens AI    /    v3.1     •     1 / 1',1680,22,'#526869');
   const bytes = atob(canvas.toDataURL('image/jpeg',0.94).split(',')[1]);
   const stream = 'q 595 0 0 842 0 0 cm /Img Do Q';
   const objects = [

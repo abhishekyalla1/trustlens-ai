@@ -1,4 +1,10 @@
 # Changelog
+## 3.1.0
+- Separate internship pay from candidate fees in the web app and local extension. Compare a second listing on device and export the pay label.
+- Add 100 fictional practice emails and a dashboard with separate pay and fee checks in response to #4.
+- Expand mixed-language fee and OTP rules. Add Tamil and Kannada test pairs for #3, pending native review.
+- Recover when Puter authentication completes on window focus. Generation still requires a separate click.
+
 ## 3.0.0
 - Added optional cloud explanations in five languages with an editable preview and separate Puter tab.
 - Kept the extension local and added mocked browser coverage for consent and plain text output.

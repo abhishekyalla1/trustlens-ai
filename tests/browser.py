@@ -22,7 +22,7 @@ with sync_playwright() as p:
  page.wait_for_selector('.PAUSE',timeout=12000)
  with page.expect_download() as d: page.click('#save')
  assert 'Please' not in d.value.path().read_text()
- page.fill('textarea','<img src=x> Never share your OTP')
+ page.fill('#input','<img src=x> Never share your OTP')
  page.click('#check')
  assert page.locator('.NO_MATCH').count()==1
  print('UI passed')
@@ -43,6 +43,16 @@ with sync_playwright() as p:
     page.on('requestfailed', lambda r: print(r.url, r.failure))
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.click('#theme')
+    page.click('#termsTitle')
+    page.click('#exampleTerms')
+    assert 'Conditional pay' in page.inner_text('.terms')
+    assert 'Terms differ' in page.inner_text('.terms')
+    assert page.locator('.PAUSE').count()==1
+    page.click('#cloudTitle')
+    assert '8,000' not in page.input_value('#preview')
+    page.click('#clear')
+    assert page.input_value('#listing')==''
+    assert page.locator('.terms').count()==0
     page.fill('#input','Dear Example, please pay a deposit. user@example.org')
     page.click('#check')
     requests=[]
@@ -152,6 +162,12 @@ with sync_playwright() as p:
     page.fill('#input', 'Never share your OTP')
     page.press('#input','Control+Enter')
     assert page.locator('.NO_MATCH').count() == 1
+    page.goto('http://127.0.0.1:8000/practice.html')
+    page.click('#reveal')
+    assert 'Paid offer' in page.inner_text('#answer')
+    page.click('#next')
+    assert not page.inner_text('#answer')
+    assert page.evaluate('document.body.scrollWidth') <= 360
     for language in ('en','te','hi','ta','kn'):
         page.goto('http://127.0.0.1:8000/pilot.html')
         page.select_option('#language',language)
