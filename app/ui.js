@@ -1,9 +1,10 @@
-import {deviceReview,messages} from './ai-state.js?v=3.0.2';
+import {deviceReview,messages} from './ai-state.js?v=3.1.0';
+import {showTerms,termsCopy,termsRow} from './terms-ui.js?v=3.1.0';
 let localJob;
 import { contextHint } from './context.js?v=2.1.0';
-import { analyze, summary, mask, compareSender } from './engine.js?v=2.1.0';
+import { analyze, summary, mask, compareSender } from './engine.js?v=3.1.0';
 import { strings, advice } from './languages.js?v=2.1.0';
-import { makePDF } from './report.js?v=2.1.0';
+import { makePDF } from './report.js?v=3.1.0';
 import { scan } from './scan.js?v=2.1.0';
 
 const $ = id => document.getElementById(id);
@@ -46,7 +47,8 @@ function review() {
   try {
     const sender = $('sender').value.trim(), officialDomain = $('expected').value.trim();
     if (sender) compareSender(sender,officialDomain);
-    report = analyze([input.value,sender].filter(Boolean).join('\n'),{officialDomain});
+    const checkInternship = $('intern').open || !!$('listing').value.trim();
+    report = analyze([input.value,sender].filter(Boolean).join('\n'),{officialDomain,checkInternship});
   } catch { $('error').textContent = t.invalid; return; }
   results.replaceChildren();
   const panel = add(results,'div','','status '+report.status);
@@ -55,6 +57,14 @@ function review() {
   add(detail,'h2',t[report.status]);
   add(detail,'small',t.signals+' · '+report.findings.length);
   if (!report.findings.length) add(results,'p',t.caution);
+  showTerms(add,results,report,$('listing').value,lang);
+  if (report.internship && $('expected').value.trim() && location.protocol!=='chrome-extension:') {
+    const host=compareSender('careers@'+$('expected').value.trim()).host;
+    const search=add(results,'a','Google ↗  site:'+host+' internship stipend','lookup');
+    search.href='https://www.google.com/search?'+new URLSearchParams({q:'site:'+host+' internship stipend'});
+    search.target='_blank';
+    search.rel='noopener noreferrer';
+  }
   for (const {host,result} of report.domains.addresses.slice(0,6))
     add(results,'p',host+' · '+t[result],'detail');
   if (report.domains.addresses.length) add(results,'small',t.limit);
@@ -77,6 +87,11 @@ function review() {
 function localize() {
   lang = $('locale').value;
   t = strings[lang];
+  const labels=termsCopy(lang);
+  $('termsTitle').textContent=labels[13];
+  $('listingLabel').textContent=labels[7];
+  $('listingNote').textContent=labels[8];
+  $('exampleTerms').textContent=labels[12];
   const refresh = !!report;
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
@@ -100,18 +115,38 @@ function theme(dark) {
 }
 theme(matchMedia('(prefers-color-scheme:dark)').matches);
 $('theme').onclick=()=>theme(!document.documentElement.hasAttribute('data-dark'));
-for (const el of [input,$('sender'),$('expected')]) el.oninput=reset;
+for (const el of [input,$('listing'),$('sender'),$('expected')]) el.oninput=reset;
+function dropExample(){
+  if($('listing').dataset.example){
+    $('listing').value='';
+    delete $('listing').dataset.example;
+  }
+}
+input.addEventListener('input',dropExample);
+$('listing').addEventListener('input',()=>delete $('listing').dataset.example);
 function clear() {
+  $('listing').value='';
+  delete $('listing').dataset.example;
+  $('intern').open=false;
   input.value = $('expected').value = $('sender').value = '';
   reset();
 }
 $('clear').onclick=()=>{clear();input.focus();};
 $('mask').onclick=()=>{
   input.value=mask(input.value);
+  $('listing').value=mask($('listing').value);
   $('sender').value='';
   reset();
 };
 $('check').onclick=review;
+$('exampleTerms').onclick=()=>{
+  clear();
+  $('intern').open=true;
+  input.value='Design internship. Stipend up to ₹10,000/month based on targets. Pay a registration fee of ₹499 to confirm your place.';
+  $('listing').value='Design internship. Fixed stipend ₹8,000/month. No registration fee.';
+  $('listing').dataset.example='yes';
+  review();
+};
 document.querySelectorAll('.samples button').forEach(button=>{
   button.onclick=()=>{clear();input.value=examples[button.lang];review();};
 });
@@ -126,6 +161,7 @@ $('save').onclick=()=>download(new Blob([JSON.stringify(summary(report),null,2)]
 $('download').onclick=()=>{
   const rows=report.findings.map(f=>{const [title,detail]=describe(f);return [title+' × '+f.matches.length,detail];});
   if (!rows.length) rows.push([t.caution,t.limit]);
+  if(report.internship) rows.unshift(termsRow(lang,report.internship));
   download(makePDF(t[report.status],rows,t.note,lang),'pdf');
 };
 async function runLocal(allowDownload){
@@ -191,7 +227,7 @@ for(const [button,id] of [['readPDF','file'],['photo','image']]){
     try{
       const text=await scan(file,lang,n=>{if(token===revision)$('error').textContent=t.busy+' '+n+'%';});
       if(!text.trim() || text.length>30000) throw Error();
-      if(token===revision){input.value=text;review();}
+      if(token===revision){dropExample();input.value=text;review();}
     } catch {if(token===revision)$('error').textContent=t.error;}
   };
 }
@@ -201,7 +237,7 @@ input.addEventListener('keydown',event=>{
     review();
   }
 });
-import {preview,copy} from './cloud.js?v=3.0.2';
+import {preview,copy} from './cloud.js?v=3.1.0';
 let channel, timer;
 function closeChannel(){
   clearTimeout(timer);
@@ -258,6 +294,6 @@ $('sendCloud').onclick=()=>{
       closeChannel();
     }
   };
-  window.open('review.html?v=3.0.2#'+id,'_blank','noopener,noreferrer');
+  window.open('review.html?v=3.1.0#'+id,'_blank','noopener,noreferrer');
 };
 localize();

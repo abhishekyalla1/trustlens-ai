@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TrustLens · Internship practice</title>
+<link rel="stylesheet" href="style.css?v=3.1.0">
+<main class="study">
+<a href="./">← Message checker</a>
+<h1>Who pays whom?</h1>
+<p>Read the offer and decide what the intern can count on. A fee is a separate question, even when the email promises a stipend.</p>
+<section>
+<small id="position"></small>
+<p id="case"></p>
+<div class="tools"><button id="reveal">Show pay &amp; fees</button><button id="next">Next email →</button></div>
+<div id="answer" role="status"></div>
+</section>
+<section>
+<h2>How the checker performs</h2>
+<p>These 100 fictional emails helped shape the rules. Each pay category has 20 examples, half with a fee. The scores show how often this browser matches the practice labels.</p>
+<div class="scores" id="scores"></div>
+<p>Real job ads are a different test. In an earlier sample of 2,000 ads, the previous checker flagged only 39 of 352 fraud-labelled ads and raised 64 false alarms. The sample was not random. We have no independent measure of stipend accuracy yet.</p>
+<a href="https://github.com/abhishekyalla1/trustlens-ai/tree/main/evaluation">Read the evaluation and limitations ↗</a>
+</section>
+</main>
+<script type="module" src="practice.js?v=3.1.0"></script>
+</html>

@@ -1,10 +1,22 @@
-# TrustLens AI 3.0
+# TrustLens AI 3.1
 
 [Student pilot](https://abhishekyalla1.github.io/trustlens-ai/app/pilot.html) · [Evaluation and limitations](evaluation/README.md) · [Contribute a language example](CONTRIBUTING.md)
 
+### Is the internship paid?
+
+Paste one email into the [checker](https://abhishekyalla1.github.io/trustlens-ai/app/). Open **Check internship pay** to try a fictional offer or compare it with text you independently copy from the employer’s careers page. Choose **Review message**. A fee and a stipend can appear together. Free registration does not imply paid work.
+
+The card distinguishes a stated paid offer, unpaid work, conditional earnings, conflicting claims and unclear terms. Compare the highlighted amounts and payment periods yourself. Different formatting or multiple pay periods can trigger a mismatch. Ask HR to confirm the fixed amount, deductions, schedule and targets in writing. Nothing here proves a company will pay.
+
+For research, enter a trusted company domain under **Compare sender domain**. The optional Google link searches that domain for internship stipend information only when clicked. No automatic web lookup, mailbox access or background uploads. The comparison text stays local. Cloud AI uses only the editable message preview. Clear both fields before changing offers.
+
+English-first rules cover some Telugu, romanized and other regional phrases. They can miss unfamiliar wording, confuse reimbursements with pay or mix separate offers in a thread. Test the [100 fictional examples](https://abhishekyalla1.github.io/trustlens-ai/app/practice.html) and see how the rules perform on these development cases. Independent pay accuracy remains unknown.
+
+Developers can call `analyze(text, {checkInternship:true})`. The optional `internship` object contains `status`, `amounts` and `evidence`. The JSON summary includes only the pay status alongside existing risk signals. Keep raw results private.
+
 ### Optional Cloud AI
 
-Run a local check first. Open **Cloud AI · 3.0**, remove private details from the editable excerpt and choose **Open Puter review**. The new tab loads Puter.js and receives the approved excerpt. Choose **Sign in to Puter** if prompted, then **Generate explanation**. Signing in alone does not request a model reply. If the popup is blocked, open the checker in a regular browser and allow popups for this site. The request uses OpenAI GPT-4.1 mini through Puter and may consume your quota or incur charges. Provider data policies apply. Use fictional examples when testing.
+Run a local check first. Open **Cloud AI · 3.1**, remove private details from the editable excerpt and choose **Open Puter review**. The new tab loads Puter.js and receives the approved excerpt. Choose **Sign in to Puter** if prompted, then **Generate explanation**. Signing in alone does not request a model reply. If the popup is blocked, open the checker in a regular browser and allow popups for this site. The request uses OpenAI GPT-4.1 mini through Puter and may consume your quota or incur charges. Provider data policies apply. Use fictional examples when testing.
 
 Only the edited excerpt, language instruction and fixed prompt go into the model request. Masking is partial. The two tabs communicate using a temporary browser channel. Closing a tab cannot recall a sent request. AI output can be wrong and never changes the local rating. For blocked pop-ups, unsupported browsers or unavailable service, use **Analyze context** locally. The extension stays local. No shared API key is required.
 

@@ -1,9 +1,10 @@
+import {internship} from './internship.js?v=3.1.0';
 // Each match is evidence for review, never a verdict about the sender.
 const rules = [
   ['fee', 'Payment request', 'Pause before paying. Look up the employer independently and confirm its hiring policy.',
-    /(?:\b(?:registration|training|joining|interview|processing|application|verification|refundable|security|onboarding)\s+(?:fees?|deposit|charge|payment)\b|\b(?:pay|deposit|transfer|send)\s+(?:us\s+)?(?:₹|rs\.?|inr|\$)\s*\d[\d,]*|கட்டணம் செலுத்துங்கள்|பணம் அனுப்பவும்|ಶುಲ್ಕ ಪಾವತಿಸಿ|ಹಣ ಕಳುಹಿಸಿ|ఫీజు చెల్లించండి|డబ్బులు పంపండి|ఫీజు కట్టండి|fee kattandi|पैसे भेजें|शुल्क जमा करें|फीस भरें)/giu],
+    /(?:\b(?:certificate|enrolment|enrollment|internship|platform|placement|course|registration|training|joining|interview|processing|application|verification|refundable|security|onboarding)\s+(?:fees?|deposit|charge|payment)\b|\b(?:pay|deposit|transfer|send)\s+(?:us\s+)?(?:₹|rs\.?|inr|\$)\s*\d[\d,]*|கட்டணம் செலுத்துங்கள்|பணம் அனுப்பவும்|ಶುಲ್ಕ ಪಾವತಿಸಿ|ಹಣ ಕಳುಹಿಸಿ|ఫీజు చెల్లించండి|డబ్బులు పంపండి|ఫీజు కట్టండి|\b(?:pay (?:a |the )?(?:fee|deposit)|(?:fee|fees|deposit|amount|money) (?:kattandi|pampandi|pay cheyandi)|(?:pay|send|transfer) \d{2,6} (?:rs|rupees|inr)|send money to unlock)\b|fee kattandi|पैसे भेजें|शुल्क जमा करें|फीस भरें)/giu],
   ['secret', 'Private code request', 'Keep codes and PINs private. Check the request directly in the official app.',
-    /\b(?:send|tell|forward|share|provide|reply with|confirm)\s+(?:(?:me|us|your|the|a)\s+){0,3}(?:otp|pin|upi pin|password|cvv|verification code|one[- ]time password)\b|(?:otp|ఓటీపీ|ओटीपी|ஓடிபி|ಒಟಿಪಿ)\s*(?:அனுப்பவும்|கூறுங்கள்|ಕಳುಹಿಸಿ|ಹೇಳಿ|పంపండి|చెప్పండి|भेजें|बताएं|pampandi|bhejo)/giu],
+    /\b(?:send|tell|forward|share|provide|reply with|confirm)\s+(?:(?:me|us|your|the|a)\s+){0,3}(?:otp|pin|upi pin|password|cvv|verification code|one[- ]time password)\b|(?:otp|ఓటీపీ|ओटीपी|ஓடிபி|ಒಟಿಪಿ)\s*(?:அனுப்பவும்|கூறுங்கள்|ಕಳುಹಿಸಿ|ಹೇಳಿ|పంపండి|చెప్పండి|भेजें|बताएं|(?:share |send )?cheyandi|pampandi|bhejo)/giu],
   ['identity', 'Identity documents', 'Confirm who is collecting the document and why. Use a verified secure portal.',
     /\b(?:send|upload|share|provide)\s+(?:(?:your|a copy of|a|scanned)\s+){0,3}(?:aadha+r|pan card|passport|bank details)\b|ஆதார் அனுப்பவும்|ಆಧಾರ್ ಕಳುಹಿಸಿ|ఆధార్ పంపండి|आधार भेजें/giu],
   ['promise', 'Guaranteed outcome', 'Check the vacancy and the interview process on the employer’s careers page.',
@@ -18,7 +19,7 @@ function disclaimer(before, after) {
   // Keep a warning scoped to the same clause. A new request after "but" still counts.
   if (/\b(?:do not|never|don't|don’t)\s+(?:need|have)\s+to\s+(?:pay\s+(?:a\s+)?)?$/iu.test(before)) return true;
   if (/\b(?:do not|never|don't|don’t)\s+(?:share|send|give)\s+(?:your\s+)?(?:otp|pin|password)\s+or\s+(?:pay\s+(?:a\s+)?)?$/iu.test(before)) return true;
-  if (/^\s*(?:అని ఎవరైనా అడిగితే పంపకండి|అని అడిగితే నమ్మవద్దు|என்று கேட்டால் அனுப்பாதீர்கள்)/u.test(after)) return true;
+  if (/^\s*(?:cheyakandi|pampakandi|kattakandi|అని ఎవరైనా అడిగితే పంపకండి|అని అడిగితే నమ్మవద్దు|என்று கேட்டால் அனுப்பாதீர்கள்|ಎಂದು ಕೇಳಿದರೆ ಕಳುಹಿಸಬೇಡಿ)/u.test(after)) return true;
   return /(?:\b(?:never|no|do not|don't|don’t|not required to|will not|won't|avoid|does not|we do not)(?:\s+(?:ever|ask|you|to|for|pay|any|a|an|charge|require|your|the)){0,5}|కాదు|मत)\s*$/iu.test(before)
     || /^\s*(?:(?:is |are )?(?:not required|not charged|waived|prohibited|never required)|అవసరం లేదు|नहीं है)/iu.test(after);
 }
@@ -27,7 +28,7 @@ export function mask(text) {
   return text.replace(/[\w.+-]{1,64}@[\w.-]+|https?:\/\/[^\s]+|\+?\d(?:[ -]?\d){3,}|\b[A-Z]{5}\d{4}[A-Z]\b/giu, '[hidden]');
 }
 
-export function analyze(text, {officialDomain = ''} = {}) {
+export function analyze(text, {officialDomain = '', checkInternship = false} = {}) {
   if (typeof text !== 'string' || !text.trim() || text.length > 30000)
     throw new RangeError('Enter 1 to 30,000 characters.');
   const source = text.replace(/[\u00a0\u2007\u202f\t\r\n]/gu, ' ');
@@ -36,6 +37,8 @@ export function analyze(text, {officialDomain = ''} = {}) {
     const matches = [];
     for (const match of source.matchAll(pattern)) {
       const start = match.index, end = start + match[0].length;
+      if (id==='fee' && /^pay\s+(?:₹|inr|rs|\$)/i.test(match[0]) &&
+          /\b(?:we|employer|company) (?:will )?$/i.test(source.slice(Math.max(0,start-22),start))) continue;
       if (id==='pressure' && /^immediately$/i.test(match[0]) &&
           /\b(?:can start|available to start|position is available|available for work|start date[: ]+)\s*$/i.test(source.slice(Math.max(0,start-42),start))) continue;
       if (disclaimer(source.slice(Math.max(0, start - 90), start), source.slice(end, end + 40))) continue;
@@ -53,12 +56,13 @@ export function analyze(text, {officialDomain = ''} = {}) {
   const domains = inspectDomains(source, officialDomain, findings);
   const status = findings.some(f => ['fee','secret','transfer'].includes(f.id)) ? 'PAUSE'
     : findings.length ? 'REVIEW' : 'NO_MATCH';
-  return {version: '2.1.0', status, findings, domains};
+  const terms=internship(text,checkInternship);
+  return {version: '3.1.0', status, findings, domains, ...(terms && {internship:terms})};
 }
 
 // Deliberately omit source text, positions and matched phrases from exports.
-export function summary({version, status, findings}) {
-  return {version, status, signals: findings.map(({id, title, advice, matches}) =>
+export function summary({version, status, findings, internship}) {
+  return {version, status, ...(internship && {internship:{status:internship.status}}), signals: findings.map(({id, title, advice, matches}) =>
     ({id, title, advice, count: matches.length}))};
 }
 

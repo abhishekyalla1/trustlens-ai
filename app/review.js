@@ -1,5 +1,5 @@
-import {copy,explain} from './cloud.js?v=3.0.2';
-import {messages} from './ai-state.js?v=3.0.2';
+import {copy,explain} from './cloud.js?v=3.1.0';
+import {messages} from './ai-state.js?v=3.1.0';
 const id=location.hash.slice(1);
 const output=document.querySelector('#response'),button=document.querySelector('#generate');
 if(location.protocol!=='chrome-extension:' && /^[\da-f-]{36}$/.test(id)){
@@ -50,12 +50,24 @@ if(location.protocol!=='chrome-extension:' && /^[\da-f-]{36}$/.test(id)){
         if(finished)return;
         clearTimeout(timer);
         timer=undefined;
-        signingIn=!client.auth.isSignedIn();
+        try {
+          signingIn=!client.auth.isSignedIn();
+        } catch {
+          return finish({error:5});
+        }
+        if(signingIn && typeof client.auth.signIn!=='function')return finish({error:5});
         button.textContent=signingIn?signInLabel:labels[3];
         button.hidden=false;
         button.disabled=false;
         output.textContent=error ? error+'\n\n'+text : text;
       }
+      // Recover when a popup completed but the SDK did not settle its promise.
+      window.addEventListener('focus',()=>{
+        if(!finished && signingIn && button.disabled && !job){
+          try { if(client.auth.isSignedIn()) showAction(); }
+          catch { finish({error:5}); }
+        }
+      });
       showAction();
       button.onclick=async()=>{
         if(finished||button.disabled)return;
@@ -80,7 +92,7 @@ if(location.protocol!=='chrome-extension:' && /^[\da-f-]{36}$/.test(id)){
           const answer=await explain(client,lang,text,job.signal);
           finish({answer});
         }catch(e){
-          if(e?.message==='sign-in')showAction(messages[lang][4]);
+          if(e?.message==='sign-in'){job=undefined;showAction(messages[lang][4]);}
           else finish({error:7});
         }
       };

@@ -31,3 +31,12 @@ test('Extension needs no host, clipboard or browsing permissions',()=>{
   for(const key of ['permissions','host_permissions','content_scripts']) assert.ok(!manifest[key]?.length);
   assert.ok(manifest.commands._execute_action);
 });
+for (const [text,status] of [
+  ['ஓடிபி அனுப்பவும் என்று கேட்டால் அனுப்பாதீர்கள்','NO_MATCH'],
+  ['ஒப்பந்தத்திற்கு ஓடிபி அனுப்பவும்','PAUSE'],
+  ['ಒಟಿಪಿ ಕಳುಹಿಸಿ ಎಂದು ಕೇಳಿದರೆ ಕಳುಹಿಸಬೇಡಿ','NO_MATCH'],
+  ['ಒಪ್ಪಂದಕ್ಕಾಗಿ ಒಟಿಪಿ ಕಳುಹಿಸಿ','PAUSE'],
+  ['Internship ki OTP share cheyandi','PAUSE'],
+  ['OTP share cheyakandi','NO_MATCH'],
+  ['We will pay ₹5000 as a stipend','NO_MATCH']
+]) test(text,()=>assert.equal(analyze(text).status,status));
