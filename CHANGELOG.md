@@ -1,4 +1,9 @@
 # Changelog
+## 3.2.0
+- Check device AI after local review. Offer free local guidance and label model replies separately.
+- Show Puter sign-in and monthly allowance states in the optional review tab. Allow explicit retries and ignore late replies.
+- Add five-language status messages and simulated browser tests for quota and retry handling.
+
 ## 3.1.0
 - Separate internship pay from candidate fees in the web app and local extension. Compare a second listing on device and export the pay label.
 - Add 100 fictional practice emails and a dashboard with separate pay and fee checks in response to #4.

@@ -116,3 +116,12 @@ main.review{display:block;width:min(92%,580px);margin:6vh auto;padding:clamp(18p
 #reveal{background:var(--accent);color:#102831}
 #reveal:disabled{opacity:.8;cursor:default}
 @media(prefers-color-scheme:dark){html:has(.scores){--bg:#0c171f;--card:#15252f;--ink:#f0f6f4;--muted:#abc0c6;--line:#334851;--green:#7ee7be;--mint:#203f3c}}
+
+.aiInfo{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--mint);color:var(--green);padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.5;margin:12px 0}
+.aiInfo:empty,#localLabel[hidden]{display:none}
+#localLabel{display:block;color:var(--green);margin:12px 0 8px;font-weight:700}
+#deviceDownload{padding:10px;border:1px solid var(--line)}
+#generate:disabled{opacity:.65;cursor:wait}
+#fallback{border-top:1px solid var(--line);padding-top:14px}
+
+#freeAdvice{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line)}

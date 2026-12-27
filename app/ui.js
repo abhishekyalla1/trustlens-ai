@@ -1,3 +1,4 @@
+import {deviceStatus,wording} from './availability.js?v=3.2.0';
 import {deviceReview,messages} from './ai-state.js?v=3.1.0';
 import {showTerms,termsCopy,termsRow} from './terms-ui.js?v=3.1.0';
 let localJob;
@@ -25,6 +26,7 @@ function add(parent, tag, content, className = '') {
   return el;
 }
 function reset() {
+  $('localLabel').hidden=true;
   localJob?.abort();
   localJob=null;
   $('ai').textContent=t.ai;
@@ -81,7 +83,12 @@ function review() {
     if (item.matches.length > 3) add(box,'small',' + ' + (item.matches.length - 3));
     add(box,'p',action);
   }
+  $('freeAdvice').disabled=false;
+  $('freeAdvice').textContent=wording(lang).advice;
+  $('localLabel').textContent=wording(lang).local;
+  $('localLabel').hidden=false;
   $('actions').hidden = false;
+  probeDevice();
   if (document.body.classList.contains('popup')) results.scrollIntoView({block:'start'});
 }
 function localize() {
@@ -164,7 +171,27 @@ $('download').onclick=()=>{
   if(report.internship) rows.unshift(termsRow(lang,report.internship));
   download(makePDF(t[report.status],rows,t.note,lang),'pdf');
 };
-async function runLocal(allowDownload){
+let probe=0;
+async function probeDevice(){
+  const id=++probe, token=revision, w=wording(lang);
+  const status=$('deviceStatus');
+  status.textContent=w.device+' …';
+  let timer;
+  const state=await Promise.race([
+    deviceStatus(globalThis.LanguageModel),
+    new Promise(resolve=>{timer=setTimeout(()=>resolve('unknown'),4000);})
+  ]);
+  clearTimeout(timer);
+  if(id!==probe || token!==revision || localJob)return;
+  status.textContent=w.device+' · '+w[state];
+  $('deviceDownload').hidden=state!=='downloadable';
+  $('deviceDownload').textContent=messages[lang][1];
+}
+$('freeAdvice').onclick=()=>{
+  if(!localJob)runLocal(false,true);
+};
+async function runLocal(allowDownload, guidanceOnly=false){
+  const w=wording(lang);
   const token=revision;
   const mode=report.findings.map(f=>f.title);
   const hint=contextHint(input.value);
@@ -173,6 +200,13 @@ async function runLocal(allowDownload){
   if (extra) tips.unshift(extra);
   const context=[...new Set(tips)].join(' ') || t.caution;
   const labels=messages[lang],button=$('ai'),download=$('deviceDownload');
+  if(guidanceOnly){
+    $('draft').textContent=w.local+' · '+context;
+    return;
+  }
+  probe++;
+  $('freeAdvice').disabled=true;
+  $('deviceStatus').textContent=w.device+' …';
   const job=localJob=new AbortController();
   button.textContent=labels[10];
   download.hidden=true;
@@ -196,13 +230,13 @@ async function runLocal(allowDownload){
     if(token!==revision || job!==localJob)return;
     download.hidden=result.state!=='downloadable';
     download.textContent=labels[1];
-    $('draft').textContent=result.state==='complete'?t.draft+' '+preview(result.answer):
+    $('draft').textContent=result.state==='complete'?w.device+' · '+t.draft+' '+preview(result.answer):
       labels[download.hidden?0:9]+' '+context;
   }catch{
     if(token===revision && job===localJob)$('draft').textContent=labels[3]+' '+context;
   }finally{
     clearTimeout(timer);
-    if(job===localJob){localJob=null;button.textContent=t.ai;}
+    if(job===localJob){localJob=null;button.textContent=t.ai;$('freeAdvice').disabled=false;probeDevice();}
   }
 }
 $('ai').onclick=()=>localJob?localJob.abort():runLocal(false);
@@ -237,7 +271,7 @@ input.addEventListener('keydown',event=>{
     review();
   }
 });
-import {preview,copy} from './cloud.js?v=3.1.0';
+import {preview,copy} from './cloud.js?v=3.2.0';
 let channel, timer;
 function closeChannel(){
   clearTimeout(timer);
@@ -289,11 +323,16 @@ $('sendCloud').onclick=()=>{
       sent=true;
       expire(300000,6);
       link.postMessage({text,lang,dark:document.documentElement.hasAttribute('data-dark')});
+    } else if(sent && data?.closed){
+      out.textContent=wording(lang).fallback;
+      closeChannel();
+    } else if(sent && typeof data?.status==='string'){
+      out.textContent=data.status;
     } else if(sent && data && (data.error || typeof data.answer==='string')){
-      out.textContent=data.error?(messages[lang][data.error]||labels[5]):'GPT-4.1 mini · '+labels[6]+'\n'+data.answer;
+      out.textContent=data.error?(messages[lang][data.error]||labels[5]):wording(lang).cloud+' · GPT-4.1 mini · '+labels[6]+'\n'+data.answer;
       closeChannel();
     }
   };
-  window.open('review.html?v=3.1.0#'+id,'_blank','noopener,noreferrer');
+  window.open('review.html?v=3.2.0#'+id,'_blank','noopener,noreferrer');
 };
 localize();

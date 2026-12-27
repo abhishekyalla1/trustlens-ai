@@ -68,3 +68,24 @@ test('empty local replies trigger fallback and release the model',async()=>{
  await assert.rejects(deviceReview(model,{},false,new AbortController().signal),/Empty reply/);
  assert.ok(destroyed);
 });
+
+import {deviceStatus,allowance,wording} from '../app/availability.js';
+test('capability probes never start a model or download',async()=>{
+  let sessions=0;
+  for(const state of ['available','downloading','downloadable','unavailable']){
+    assert.equal(await deviceStatus({availability:()=>state,create(){sessions++;}}),state);
+  }
+  assert.equal(sessions,0);
+  assert.equal(await deviceStatus(undefined),'unavailable');
+  assert.equal(await deviceStatus({availability(){throw Error();},create(){}}),'unknown');
+  for(const locale of Object.keys(copy))assert.ok(Object.values(wording(locale)).every(Boolean));
+});
+test('unknown quota is distinct from an exhausted account',()=>{
+  for(const value of [undefined,null,'100',Infinity,NaN]){
+    assert.equal(allowance({allowanceInfo:{remaining:value}}),'unknown');
+  }
+  assert.equal(allowance(), 'unknown');
+  assert.equal(allowance({allowanceInfo:{remaining:-1}}),'empty');
+  assert.equal(allowance({allowanceInfo:{remaining:0}}),'empty');
+  assert.equal(allowance({allowanceInfo:{remaining:1}}),'positive');
+});

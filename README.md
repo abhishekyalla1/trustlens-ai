@@ -1,4 +1,4 @@
-# TrustLens AI 3.1
+# TrustLens AI 3.2
 
 [Student pilot](https://abhishekyalla1.github.io/trustlens-ai/app/pilot.html) · [Evaluation and limitations](evaluation/README.md) · [Contribute a language example](CONTRIBUTING.md)
 
@@ -14,9 +14,16 @@ English-first rules cover some Telugu, romanized and other regional phrases. The
 
 Developers can call `analyze(text, {checkInternship:true})`. The optional `internship` object contains `status`, `amounts` and `evidence`. The JSON summary includes only the pay status alongside existing risk signals. Keep raw results private.
 
+### Choose how to review
+
+- **Free local guidance** uses built-in examples and rules, even offline once loaded. There is no account or model download.
+- **Analyze context** uses browser AI when available. The device check runs after review without starting a model. A large download needs a separate click. Unsupported devices get local guidance.
+- **Cloud AI** checks Puter only in the separate review tab. When signed in, TrustLens checks [monthly account allowance](https://docs.puter.com/Auth/getMonthlyUsage/). A positive balance does not guarantee a free request. An exhausted balance hides generation. If the balance is unknown, check your Puter account before proceeding.
+- A failed or timed-out model request can be retried manually within the five-minute review window. Each click may cost money, even if a previous response timed out. No automatic retry. Reopen the review for an expired preview or SDK load failure.
+
 ### Optional Cloud AI
 
-Run a local check first. Open **Cloud AI · 3.1**, remove private details from the editable excerpt and choose **Open Puter review**. The new tab loads Puter.js and receives the approved excerpt. Choose **Sign in to Puter** if prompted, then **Generate explanation**. Signing in alone does not request a model reply. If the popup is blocked, open the checker in a regular browser and allow popups for this site. The request uses OpenAI GPT-4.1 mini through Puter and may consume your quota or incur charges. Provider data policies apply. Use fictional examples when testing.
+Run a local check first. Open **Cloud AI · 3.2**, remove private details from the editable excerpt and choose **Open Puter review**. The new tab loads Puter.js and receives the approved excerpt. Choose **Sign in to Puter** if prompted, then **Generate explanation**. Signing in alone does not request a model reply. If the popup is blocked, open the checker in a regular browser and allow popups for this site. The request uses OpenAI GPT-4.1 mini through Puter and may consume your quota or incur charges. Provider data policies apply. Use fictional examples when testing.
 
 Only the edited excerpt, language instruction and fixed prompt go into the model request. Masking is partial. The two tabs communicate using a temporary browser channel. Closing a tab cannot recall a sent request. AI output can be wrong and never changes the local rating. For blocked pop-ups, unsupported browsers or unavailable service, use **Analyze context** locally. The extension stays local. No shared API key is required.
 
