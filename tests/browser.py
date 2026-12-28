@@ -171,13 +171,15 @@ with sync_playwright() as p:
     for language in ('en','te','hi','ta','kn'):
         page.goto('http://127.0.0.1:8000/pilot.html')
         page.select_option('#language',language)
-        for choice in ('routine','pause','pause'):
+        for choice in ('routine','pause','pause','routine','pause'):
             page.click('#'+choice)
             assert page.locator('#explanation').inner_text()
             page.click('#next')
         page.select_option('#rating','Clear')
+        page.select_option('#unclear',index=3)
+        assert 'Revisit: 3' in page.inner_text('#summary')
         link=page.locator('#feedback').get_attribute('href')
         assert 'github.com/abhishekyalla1/trustlens-ai/issues/new?' in link
-        assert 'routine%2C+pause%2C+pause' in link
+        assert 'routine%2C+pause%2C+pause%2C+routine%2C+pause' in link
         assert 'OTP' not in link
     browser.close()
